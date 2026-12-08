@@ -24,7 +24,7 @@ st.write("This Application allows you to understand the difference between solar
 # rz = rz psc
 
 st.title("Cumulative Size Distribution of Exocomet and Comet Radii")
-st.write("Explore what the size distribution of exocomets in the local galaxy look like. This visualization shows how many exocomets exist in a system above a certain radius (units of kilometers (km) - 1 km is the size of a soccer field). RZ Psc has two populations of exocomets represented by the broken size distribution in blue. The dotted lines represent the different solar system comet populations and the solid lines represent the different exocomet systems. Click on the line to view specifics of the system.")
+st.write("Explore what the size distribution of exocomets in the local galaxy look like. This visualization shows how many exocomets exist in a system above a certain radius (units of kilometers (km) - 1 km is the size of a soccer field). RZ Psc has two populations of exocomets represented by the broken size distribution in blue. The dotted lines represent the different solar system comet populations and the solid lines represent the different exocomet systems. Click on the line to view specifics of the system. The size distribution here is adapted from [Lecavelier des Etangs, A., Cros, L., Hébrard, G. et al. 2022](https://www.nature.com/articles/s41598-022-09021-2)")
 
 
 # add deselect feature - seen in other people's projects: 
@@ -89,48 +89,55 @@ rz_df = pd.DataFrame([
 
 solar_df = df_solor[["star", "spec_type", "telescope", "x1", "x2", "y1", "y2"]].copy()
 
+# now adding slope calculation
+def slope(data):
+    data["slope"] = (np.log10(data["y2"] / data["y1"]) / np.log10(data["x2"] / data["x1"]))
+    return data
+bp_df = slope(bp_df)
+rz_df = slope(rz_df)
+solar_df = slope(solar_df)
 
 bp_chart = (
     alt.Chart(bp_df)
-    .mark_rule(color="orange", strokeWidth=2) 
+    .mark_rule(color="#377771", strokeWidth=2) 
     .encode(
         x=alt.X("x1:Q", scale=alt.Scale(type="log"), title="Radius of (Exo)Comet (km)", axis=alt.Axis(titleFontSize=22)), 
         x2="x2:Q",
         y=alt.Y("y1:Q", scale=alt.Scale(type="log"), title="Cumulative Number of Excomets / day (>R)", axis=alt.Axis(titleFontSize=22)),
         y2="y2:Q",
-        tooltip=["star:N", "spec_type:N", "telescope:N"]
+        tooltip=["star:N", "spec_type:N", "telescope:N", alt.Tooltip("slope:Q")]
     )
 )
 
 rz_chart = (
     alt.Chart(rz_df)
-    .mark_rule(color="black", strokeWidth=2) 
+    .mark_rule(color="#D138BF", strokeWidth=2) 
     .encode(
         x=alt.X("x1:Q", scale=alt.Scale(type="log")),
         x2="x2:Q",
         y=alt.Y("y1:Q", scale=alt.Scale(type="log")),
         y2="y2:Q",
         color=alt.Color("star:N", legend=None),
-        tooltip=["star:N", "spec_type:N", "telescope:N"]
+        tooltip=["star:N", "spec_type:N", "telescope:N", alt.Tooltip("slope:Q")]
     )
 )
 
 
 solar_chart = (
     alt.Chart(solar_df)
-    .mark_rule(color="lightgray", opacity=0.7, strokeDash=[6, 3])
+    .mark_rule(color="#B8B8B8", opacity=0.7, strokeDash=[6, 3])
     .encode(
         x=alt.X("x1:Q", scale=alt.Scale(type="log")),
         x2="x2:Q",
         y=alt.Y("y1:Q", scale=alt.Scale(type="log")),
         y2="y2:Q",
-        tooltip=["star:N", "spec_type:N", "telescope:N"]
+        tooltip=["star:N", "spec_type:N", "telescope:N", alt.Tooltip("slope:Q")]
     )
 )
 
 rz_scatter = (
     alt.Chart(df_RZ)
-    .mark_circle(size=80, color="#CF3D37", opacity=0.8)
+    .mark_circle(size=80, color="#FFD400", opacity=0.8)
     .encode(
         x=alt.X("radii:Q", scale=alt.Scale(type="log")),
         y=alt.Y("counts_day:Q", scale=alt.Scale(type="log")),
@@ -143,7 +150,7 @@ rz_scatter = (
 
 bp_scatter = (
     alt.Chart(df_BP)
-    .mark_circle(size=80, color="#413CD2", opacity=0.8)
+    .mark_circle(size=80, color="#35FF69", opacity=0.8)
     .encode(
         x=alt.X("radii:Q", scale=alt.Scale(type="log")),
         y=alt.Y("counts_day:Q", scale=alt.Scale(type="log")),
@@ -174,7 +181,8 @@ st.altair_chart(chart_scat)
 
 # adopted from exocomet-population-build.ipynb:
 st.title("The RZ Psc Exocomet System Throughout Time")
-st.write("Explore the predicted exocomet size distribution throughout system evolution.")
+st.write("Explore the predicted exocomet size distribution throughout system evolution. Equations used from [Pan & Sari, 2005](https://www.sciencedirect.com/science/article/pii/S0019103504002994?via%3Dihub), absorption depths derived from observations with TESS light curves created with the [eleanor](https://github.com/afeinstein20/eleanor) package.")
+st.write("This plot is based off of Absorption depths from one star (RZ Psc) and we are extrapolating for if RZ Psc was a different age, the assumption here is that the number of coments in each size group isn't necessarily shifting which may be incorrect. Nonetheless this is still a powerful tool for understanding how an exocomet size distribution evolves in time.")
 
 DATA_PATH = Path(__file__).parent / "data" / "absorption_depths.csv"
 
@@ -205,7 +213,7 @@ plot_df = pd.DataFrame({
 chart = (
     alt.Chart(plot_df)
     .mark_circle(
-        size=100, color="#0800FF", opacity=0.8
+        size=100, color="#DE369D", opacity=0.8
     )
     .encode(
         x=alt.X(
@@ -228,14 +236,18 @@ chart = (
         width=800,
         height=800,
         title=f"Age: {age:.2e} years, Beta = 3.0, R_break = {r_break_max:.2f} km"
-    )
+    ).configure_title(
+    fontSize=20,
+    anchor="middle")
 ).interactive()
 
 st.altair_chart(chart)
-st.write("This plot is based off of Absorption depths from one star (RZ Psc) and we are extrapolating for if RZ Psc was a different age, the assumption here is that the number of coments in each size group isn't necessarily shifting which may be incorrect. Nonetheless this is still a powerful tool for understanding how an exocomet size distribution evolves in time.")
 
 
 # new data from JPL
+st.title("The Solar System Comet Population")
+st.write("The observations here are from the JPL small body [database](https://ssd-api.jpl.nasa.gov/sbdb_query.api).")
+st.write("Compare the slopes calculated here to those in the Beta Pictoris vs. RZ Psc vs. Solar System Populations plot above.")
 
 df_select = pd.read_csv(Path(__file__).parent / "data" / "comet_data.csv")
 
@@ -324,7 +336,7 @@ df_fits = pd.DataFrame(fit_data)
 
 scatter = alt.Chart(size_distribution).mark_circle(
     size=45,
-    color="#EC663E",
+    color="#C84630",
     opacity=0.8
 ).encode(
     x=alt.X(
@@ -365,7 +377,7 @@ if len(df_fits) > 0:
         x=alt.X("radii:Q", scale=alt.Scale(type="log")),
         y=alt.Y("count:Q", scale=alt.Scale(type="log")),
         color=alt.Color(
-            "population:N",
+            "population_label:N",
             scale=alt.Scale(
                 domain=[legend_labels["Small comets"], legend_labels["Large comets"]],
                 range=["#F0C808", "#7DA7C6"]
@@ -414,8 +426,8 @@ chart = (
     fits +
     median_line
 ).properties(
-    width=800,
-    height=800,
+    width=600,
+    height=600,
     title=f"{selected_class} Size Distribution"
 ).configure_axis(
     grid=True,
@@ -430,28 +442,4 @@ st.altair_chart(
     use_container_width=True
 )
 
-# boxplot:
-
-st.title("Distribution of Exocomet and Comet Radii")
-st.write("Explore the Minimum and Maximum Radii for the Distributions with this boxplot. This application allows you to explore exocomets in our local galaxy by viewing the distributions of the minimum and maximum radii for all populations. Click on the boxes to view details of the minimum and maximum radii.")
-
-
-df_alt = df.melt(value_vars=["x1", "x2"], var_name="type_raw", value_name="radius")
-df_alt["type"] = df_alt["type_raw"].map({"x1": "Min Radius", "x2": "Max Radius"})
-
-box = (
-    alt.Chart(df_alt)
-    .mark_boxplot(extent="min-max", size=60)
-    .encode(
-        x=alt.X("type:N", title="Minimum and Maximum Radii Across All Populations", sort=["Min Radius", "Max Radius"], axis=alt.Axis(labelFontSize=22, titleFontSize=22, labelAngle=0)),
-        y=alt.Y("radius:Q", title="Radius of (Exo)Comet (km)", axis=alt.Axis(labelFontSize=22, titleFontSize=22)),
-        color=alt.Color("type:N", scale=alt.Scale(
-                domain=["Min Radius", "Max Radius"],
-                range=["#70D6FF", "#FF9770"] 
-            ),legend=None), stroke=alt.value("white")))
-
-chart_box = (alt.layer(box).properties(width=800, height=450, title="Radius Distribution for all Populations").configure_title(fontSize=22).configure_axis(labelFontSize=22, titleFontSize=22))
-
-st.altair_chart(chart_box, use_container_width=True)
-
-st.write("This project shows that exocomet and solar system comet populations are similar.")
+st.write("This project highlights that exocomet and solar system comet populations are similar.")

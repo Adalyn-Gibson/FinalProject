@@ -1,5 +1,5 @@
-# MidtermProject
-Midterm exocomet project
+# FinalProject
+Final exocomet project
 Project purpose:
 Understand the distribution of exocomets in our universe. Exocomets are crucial to understanding planet formation and newly discovered interstellar objects. With this streamlight application you will be able to easily compare and contrast exocomet populations and comet populations. 
 
