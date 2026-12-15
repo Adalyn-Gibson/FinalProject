@@ -442,4 +442,4 @@ st.altair_chart(
     use_container_width=True
 )
 
-st.write("This project highlights that exocomet and solar system comet populations are similar.")
+st.write("This project highlights that exocomet and solar system comet populations are similar. Here I showcase ways in which exocomet populations can be visualized for a wide audience. ")

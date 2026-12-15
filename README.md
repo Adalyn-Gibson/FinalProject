@@ -17,3 +17,5 @@ Key limitations:
 Only two exocomet systems are included here, which significantly limits the ability for us to compare to solar system populations to the exocomet populations. 
 The exact individual radii of these exocomet populations is not included here, simply a best fit to the exocomet population. 
 WebPlotDigitizer is used to get the data for the size distribution fits and size distributions for RZ Psc and Beta Pictoris, WebPlotDigitizer is accurately scaled and does not cause noticeable errors in the data. 
+
+AI use disclosures are embedded in the notebooks. 
